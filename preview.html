@@ -1,0 +1,7 @@
+<!DOCTYPE html>
+<meta charset="utf-8"><title>Preview</title>
+<body>
+<script>
+// Runs inside a sandboxed iframe (no access to JARVIS, cookies or storage). Receives HTML from the parent only.
+addEventListener('message', e => { if (e.source !== parent || typeof e.data !== 'string') return; document.open(); document.write(e.data); document.close(); });
+</script>

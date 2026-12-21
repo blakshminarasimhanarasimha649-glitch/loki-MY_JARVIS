@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>JARVIS AI</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050a18">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body data-theme="arc">
+
+<div id="auth" class="overlay">
+  <form id="authForm" class="panel" autocomplete="on">
+    <div class="orb sm"><i></i><i></i><b></b></div>
+    <h1>JARVIS AI</h1>
+    <p class="muted" data-i="tagline">Your personal intelligence system</p>
+    <input id="email" type="email" placeholder="Email" required autocomplete="username">
+    <input id="pass" type="password" placeholder="Password (10+ characters)" minlength="10" required autocomplete="current-password">
+    <input id="code" inputmode="numeric" autocomplete="one-time-code" placeholder="2-step code (6 digits)" hidden>
+    <button type="submit" id="loginBtn">Sign in</button>
+    <button type="button" id="regBtn" class="ghost">Create account</button>
+  </form>
+</div>
+
+<div id="app">
+  <nav id="nav">
+    <div class="brand"><div class="orb xs"><i></i><b></b></div><span>JARVIS</span></div>
+    <button data-view="ask" class="on" data-i="ask">Ask JARVIS</button>
+    <button data-view="voice" data-i="voice">Voice Assistant</button>
+    <button data-view="agents" data-i="agents">AI Agents</button>
+    <button data-view="activity" data-i="activity">Agent Activity</button>
+    <button data-view="projects" data-i="projects">My Projects</button>
+    <button data-view="study" data-i="study">Study Center</button>
+    <button data-view="coding" data-i="coding">Coding Center</button>
+    <button data-view="recovery" data-i="recovery">Device Recovery</button>
+    <button data-view="files" data-i="files">Files</button>
+    <button data-view="android" data-i="android">Android</button>
+    <button data-view="connect" data-i="connect">Connections</button>
+    <button data-view="memory" data-i="memory">Memory</button>
+    <button data-view="history" data-i="history">Task History</button>
+    <button data-view="plugins" data-i="plugins">Plugin Store</button>
+    <button data-view="settings" data-i="settings">Settings</button>
+  </nav>
+
+  <main>
+    <!-- ASK -->
+    <section id="v-ask" class="view on">
+      <div class="hero">
+        <div class="orb" id="orb"><i></i><i></i><i></i><b></b></div>
+        <div id="orbState" class="muted">Ready</div>
+      </div>
+      <details class="panel"><summary>🌐 Translate</summary>
+        <textarea id="trIn" rows="2" placeholder="Text to translate (any language)"></textarea>
+        <div class="row"><select id="trTo"></select><button id="trGo">Translate</button><button class="ghost" id="trSpeak">Speak</button></div>
+        <div id="trOut" class="out"></div>
+      </details>
+      <div class="log"></div>
+      <div class="row composer">
+        <select id="agent"></select>
+        <input id="msg" placeholder="Ask JARVIS in Telugu, English or Hindi…" autocomplete="off">
+        <button id="micBtn" class="icon" title="Voice">🎙</button>
+        <button id="sendBtn">Send</button>
+      </div>
+      <div class="row small">
+        <button class="ghost" id="clearChat">Clear conversation history</button>
+        <label class="check">Reply language <select id="replyLang"></select></label>
+        <button class="ghost" id="stopSpeak">Stop speaking</button>
+      </div>
+    </section>
+
+    <!-- VOICE -->
+    <section id="v-voice" class="view">
+      <h2>Voice Assistant</h2>
+      <canvas id="wave" width="600" height="120"></canvas>
+      <div class="row">
+        <button id="voiceToggle">Start listening</button>
+        <button class="ghost" id="stopSpeak2">Stop speaking</button>
+      </div>
+      <label class="check">Speak-to-JARVIS language <select id="sttLang"></select></label>
+      <label class="check"><input type="checkbox" id="wake"> Wake word mode: only react to sentences starting with “Jarvis” (works only while this tab is open and listening)</label>
+      <label class="check"><input type="checkbox" id="speakOn" checked> Speak replies aloud</label>
+      <p class="muted">Browsers cannot listen in the background when the app is closed or the screen is off. Use headphones to avoid JARVIS hearing its own voice. Speech recognition works best in Chrome.</p>
+      <div class="log"></div>
+    </section>
+
+    <!-- AGENTS -->
+    <section id="v-agents" class="view">
+      <h2>AI Agents</h2>
+      <div class="panel">
+        <h3>Run a task</h3>
+        <p class="muted">One central brain plans the steps, picks the right agent for each step (GitHub, browser, phone, files, coding…), asks you before anything that changes something, verifies results and reports honestly. States: Planning → Running → Waiting for approval → Completed / Failed.</p>
+        <textarea id="taskText" rows="3" placeholder="Example: Prepare a 7-day anatomy revision plan for the upper limb"></textarea>
+        <div class="row"><select id="taskAgent"></select><button id="taskGo">Run task</button></div>
+      </div>
+      <h3>Playbooks (reliable multi-agent workflows)</h3>
+      <div id="playbooks" class="grid"></div>
+      <div class="panel">
+        <h3>Bolt.new Studio</h3>
+        <p class="muted">Bolt has no public control API, so JARVIS prepares the project (prompt + architecture + files) and saves it to GitHub; you then paste the prompt into <a href="https://bolt.new" target="_blank" rel="noopener">bolt.new</a> or import the GitHub repo there (Bolt's documented GitHub integration). JARVIS never claims to control Bolt.</p>
+        <textarea id="boltIdea" rows="3" placeholder="Describe the app you want Bolt to build"></textarea>
+        <div class="row"><input id="boltRepo" placeholder="owner/name (optional: save BOLT_PROMPT.md to this repo)"><button id="boltGo">Prepare Bolt prompt</button></div>
+      </div>
+      <div id="agentCards" class="grid"></div>
+      <h3>Live tasks</h3>
+      <div id="tasks"></div>
+    </section>
+
+    <!-- ACTIVITY -->
+    <section id="v-activity" class="view">
+      <h2>Agent Activity</h2>
+      <p class="muted">Live view of every agent working for the central brain. Updates every 3 seconds.</p>
+      <div id="agentGrid" class="grid"></div>
+      <h3>Recent steps</h3>
+      <div id="actList"></div>
+    </section>
+
+    <!-- FILES -->
+    <section id="v-files" class="view">
+      <h2>Files</h2>
+      <p class="muted">Upload files for JARVIS to read, summarise or give to the browser agent. Up to 1 MB each, 20 MB total. Screenshots and downloads from the browser agent also land here.</p>
+      <input type="file" id="fileUp" multiple>
+      <div id="fileList"></div>
+    </section>
+
+    <!-- ANDROID -->
+    <section id="v-android" class="view">
+      <h2>Android</h2>
+      <div class="panel warn"><b>How this works (honest version):</b> the cloud cannot reach into your phone. A small companion app (Termux) on your phone connects OUT to JARVIS, asks for commands you approved, and runs only a fixed safe list: speak, notify, open an app or link, read battery, and work inside one folder. Private actions also ask you on the phone screen. It never turns on the microphone, camera or location. Step-by-step guide: <code>docs/ANDROID.md</code>.</div>
+      <div class="row"><input id="nodeName" placeholder="Phone name, e.g. My Redmi"><button id="nodeAdd">Add my phone</button></div>
+      <div id="nodeToken" class="out" hidden></div>
+      <div id="nodeList"></div>
+      <div class="row"><button id="nodeTest" class="ghost">Test: make my phone speak</button></div>
+      <h3>Phone actions</h3>
+      <div id="androidTasks"></div>
+    </section>
+
+    <!-- PROJECTS -->
+    <section id="v-projects" class="view">
+      <h2>My Projects</h2>
+      <div class="row"><input id="newProj" placeholder="New project name"><button id="addProj">Create project</button></div>
+      <div id="projList" class="grid"></div>
+    </section>
+
+    <!-- STUDY -->
+    <section id="v-study" class="view">
+      <h2>Study Center</h2>
+      <div class="panel">
+        <div class="row">
+          <select id="subject"><option>Anatomy</option><option>Physiology</option><option>Biochemistry</option><option>Biomechanics</option><option>Exercise Therapy</option><option>NEET Biology</option><option>EAPCET</option><option>Other</option></select>
+          <input id="topic" placeholder="Chapter / topic, e.g. Brachial plexus">
+        </div>
+        <div class="row">
+          <select id="studyLang"><option value="te">తెలుగు + English terms</option><option value="en">English</option><option value="hi">हिन्दी</option></select>
+          <button data-study="explain">Explain</button>
+          <button data-study="notes">Notes</button>
+          <button data-study="important">Important questions</button>
+          <button data-study="mcq">MCQ test</button>
+          <button data-study="timetable">Timetable</button>
+        </div>
+        <div class="row"><input type="file" id="pdfIn" accept=".pdf,.txt,.md"><button data-study="pdf">Analyse file</button></div>
+        <p class="muted" id="pdfInfo">PDF text is read in your browser; the first ~6,000 characters are sent to the AI.</p>
+      </div>
+      <div id="studyOut" class="out"></div>
+      <div class="row"><button class="ghost" id="dlNotes">Download as .md</button></div>
+      <h3>Performance</h3>
+      <div id="perf" class="muted">No tests taken yet.</div>
+    </section>
+
+    <!-- CODING -->
+    <section id="v-coding" class="view">
+      <h2>Coding Center</h2>
+      <div class="row"><select id="projSel"></select><select id="fileSel"></select><button class="ghost" id="newFile">New file</button><button class="ghost" id="delFile">Delete file</button></div>
+      <div class="editwrap"><pre id="hl" aria-hidden="true"><code></code></pre><textarea id="editor" spellcheck="false" wrap="off" rows="16"></textarea></div>
+      <div class="row">
+        <button id="saveFile">Save</button>
+        <button class="ghost" id="runPrev">Preview HTML</button>
+        <button class="ghost" data-code="explain">Explain</button>
+        <button class="ghost" data-code="debug">Debug</button>
+        <button class="ghost" data-code="improve">Improve</button>
+        <button class="ghost" id="dlFile">Download file</button>
+        <button class="ghost" id="bkAll">Backup all projects</button>
+      </div>
+      <div class="row"><input id="genPrompt" placeholder="Describe code to generate (e.g. responsive landing page)"><button data-code="generate">Generate</button></div>
+      <div id="codeOut" class="out"></div>
+      <iframe id="prev" sandbox="allow-scripts" title="Preview"></iframe>
+      <p class="muted">Code runs only inside a sandboxed browser frame, never on the server. GitHub: create a repo at github.com/new, then upload downloaded files (or use <code>git push</code> from your computer).</p>
+    </section>
+
+    <!-- RECOVERY -->
+    <section id="v-recovery" class="view">
+      <h2>Device Recovery</h2>
+      <div id="followBar" class="panel warn" hidden>📍 This phone is sharing its live location with your JARVIS. <button id="followStop" class="ghost">Stop sharing</button></div>
+      <div class="panel warn"><b>Honest limits:</b> a mobile number or IMEI cannot give live GPS through any web app. JARVIS shows only locations that <i>your own registered device</i> shared with your consent. Never track another person.</div>
+      <div class="panel">
+        <h3>Register a device</h3>
+        <div class="row"><input id="dName" placeholder="Device name"><input id="dModel" placeholder="Model"></div>
+        <div class="row"><input id="dPhone" placeholder="Registered mobile number" inputmode="tel"><input id="dImei" placeholder="IMEI (dial *#06#)" inputmode="numeric"></div>
+        <label class="check"><input type="checkbox" id="dHist"> Keep location history (with my consent)</label>
+        <button id="dAdd">Register device</button>
+      </div>
+      <div id="devices"></div>
+      <div class="panel">
+        <h3>Look up my registered device</h3>
+        <div class="row"><select id="lkBy"><option value="phone">Mobile number</option><option value="imei">IMEI</option></select><input id="lkVal" placeholder="Value"><button id="lkGo">Look up</button></div>
+        <div id="lkOut"></div>
+      </div>
+      <div class="panel">
+        <h3>If your phone is lost</h3>
+        <ol>
+          <li>Open <a href="https://android.com/find" target="_blank" rel="noopener">Google Find Hub (android.com/find)</a> and sign in: locate, ring, lock or erase.</li>
+          <li>File a police complaint / lost report and keep the copy or number.</li>
+          <li>Call your operator to block the SIM and get a duplicate.</li>
+          <li>Block the handset on <a href="https://www.ceir.gov.in/" target="_blank" rel="noopener">India CEIR (ceir.gov.in)</a> using your IMEI and complaint details; if found, unblock it there.</li>
+          <li>Change passwords for email, banking and UPI apps.</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- CONNECTIONS -->
+    <section id="v-connect" class="view">
+      <h2>Connections</h2>
+      <p class="muted">Connect your own GitHub, Cloudflare and Render. Tokens are encrypted on the server (AES-GCM) and are never sent back to the browser. Every action shows the exact request first and runs only after you approve. Use least-privilege tokens.</p>
+      <div id="vaultList"></div>
+      <div class="panel">
+        <h3>Deploy hooks (Render / Cloudflare Pages)</h3>
+        <div class="row"><input id="hName" placeholder="Name, e.g. mysite"><input id="hUrl" type="password" autocomplete="off" placeholder="Deploy hook URL (kept secret)"><button id="hAdd">Save hook</button></div>
+      </div>
+      <div class="panel">
+        <h3>Run an action</h3>
+        <div class="row"><select id="toolSel"></select></div>
+        <p id="toolDoc" class="muted"></p>
+        <div id="toolArgs" class="row"></div>
+        <button id="toolRun">Prepare action</button>
+        <p class="muted">Or tell JARVIS in plain words in the AI Agents tab, e.g. “create a private repo myblog and commit this index.html, then deploy”. Small free models can misread complex requests, so always read the request shown before approving.</p>
+      </div>
+      <h3>Actions on your services</h3>
+      <div id="connTasks"></div>
+    </section>
+
+    <!-- MEMORY -->
+    <section id="v-memory" class="view">
+      <h2>Memory</h2>
+      <p class="muted">JARVIS remembers only what you add here. Edit or delete anytime.</p>
+      <div class="row"><input id="mKey" placeholder="e.g. Preferred language"><input id="mVal" placeholder="e.g. Telugu explanations"><button id="mAdd">Add</button></div>
+      <div id="memList"></div>
+      <div class="row"><button class="ghost" id="mExport">Export my data</button></div>
+    </section>
+
+    <!-- HISTORY -->
+    <section id="v-history" class="view">
+      <h2>Task History</h2>
+      <div id="hist"></div>
+      <button class="ghost" id="clearTasks">Clear task history</button>
+    </section>
+
+    <!-- PLUGINS -->
+    <section id="v-plugins" class="view">
+      <h2>Plugin Store</h2>
+      <p class="muted">A skill is a reusable set of instructions that becomes its own agent in the agent list. Skills cannot access anything outside JARVIS.</p>
+      <h3>Starter skills</h3><div id="catalog" class="grid"></div>
+      <div class="panel">
+        <h3>Add new skill</h3>
+        <input id="pName" placeholder="Skill name">
+        <input id="pDesc" placeholder="What it does (one line)">
+        <textarea id="pPrompt" rows="4" placeholder="Instructions for this skill, e.g. “Explain every topic with a clinical case and a mnemonic.”"></textarea>
+        <button id="pAdd">Add skill</button>
+      </div>
+      <h3>Installed</h3><div id="plugList"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section id="v-settings" class="view">
+      <h2>Settings</h2>
+      <div class="panel">
+        <label>Language <select id="sLang"><option value="te">తెలుగు</option><option value="en">English</option><option value="hi">हिन्दी</option></select></label>
+        <label>AI model <select id="sModel"><option value="">Default (Llama 3.1 8B)</option><option value="@cf/meta/llama-3.2-3b-instruct">Llama 3.2 3B (faster)</option></select></label>
+        <label>Voice <select id="sVoice"></select></label>
+        <label>Speech speed <input type="range" id="sRate" min="0.6" max="1.5" step="0.1"></label>
+        <label>Theme <select id="sTheme"><option value="arc">Arc cyan</option><option value="ember">Ember</option><option value="violet">Violet</option></select></label>
+        <label class="check"><input type="checkbox" id="sNotif"> Browser notifications when a task finishes</label>
+      </div>
+      <div class="panel">
+        <h3>AI brain</h3>
+        <label>Provider <select id="aiProv"><option value="workersai">Cloudflare Workers AI (default, stays inside your Cloudflare)</option><option value="auto">Auto: Gemini if a key is saved, else Workers AI</option><option value="gemini">Gemini only</option></select></label>
+        <label>Gemini model <input id="gemModel" placeholder="gemini-flash-latest"></label>
+        <label class="check"><input type="checkbox" id="gemMem"> Also send my saved memory to Gemini (off by default)</label>
+        <p id="gemState" class="muted"></p>
+        <p class="muted">Gemini's free tier is for non-sensitive use: Google may use free-tier prompts to improve its products. Cost: ₹0 (free tier limits apply; JARVIS never turns on billing).</p>
+        <button class="ghost" id="aiTest">Test the selected AI</button>
+      </div>
+      <div class="panel">
+        <h3>Permission levels</h3>
+        <div id="permBox"></div>
+      </div>
+      <div class="panel">
+        <h3>Security</h3>
+        <label class="check"><input type="checkbox" id="askReads" checked> Ask me before every action, even read-only ones that touch my personal data</label>
+        <p id="tfaState" class="muted"></p>
+        <div class="row"><button id="tfaSetup">Set up 2-step verification</button></div>
+        <div id="tfaBox" class="out" hidden></div>
+        <div class="row" id="tfaRow" hidden><input id="tfaCode" inputmode="numeric" placeholder="Code from authenticator"><button id="tfaEnable">Turn on</button></div>
+        <div class="row"><input id="pwOld" type="password" autocomplete="current-password" placeholder="Current password"><input id="pwNew" type="password" autocomplete="new-password" placeholder="New password (10+)"><button class="ghost" id="pwGo">Change password</button></div>
+        <div class="row"><input id="offPw" type="password" placeholder="Password (to turn 2-step off)"><input id="offCode" inputmode="numeric" placeholder="Current code"><button class="ghost" id="tfaOff">Turn 2-step off</button></div>
+        <div class="row"><button class="ghost" id="logoutAll">Sign out everywhere</button></div>
+        <details><summary>Security log</summary><div id="audit" class="muted"></div></details>
+      </div>
+      <div class="panel">
+        <h3>Account</h3>
+        <p id="acct" class="muted"></p>
+        <p id="usage" class="muted"></p>
+        <div class="row"><button class="ghost" id="logout">Sign out</button><button class="ghost" id="exportAll">Export all data</button><button class="danger" id="delAcct">Delete account</button></div>
+        <p class="muted" id="installHint">Install on Android: open in Chrome → ⋮ menu → “Install app” / “Add to Home screen”. This is a PWA: it cannot read SMS, run in the background or control other apps like a native Android app.</p>
+        <button class="ghost" id="installBtn" hidden>Install JARVIS</button>
+      </div>
+    </section>
+  </main>
+</div>
+<div id="toast"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
