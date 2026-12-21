@@ -1,0 +1,21 @@
+{
+  "name": "jarvis-ai",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:init": "wrangler d1 migrations apply jarvis-db --remote",
+    "db:init:local": "wrangler d1 migrations apply jarvis-db --local",
+    "test": "node test/run.mjs",
+    "test:ui": "node test/ui.mjs",
+    "test:runtime": "node browser-runtime/test.mjs",
+    "test:android": "node test/android.mjs",
+    "test:all": "node test/run.mjs && node test/android.mjs && node browser-runtime/test.mjs && node test/ui.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4",
+    "jsdom": "^25"
+  }
+}
