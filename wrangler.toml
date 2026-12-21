@@ -1,0 +1,30 @@
+name = "jarvis-ai"
+main = "worker/index.js"
+compatibility_date = "2025-01-01"
+
+# Static frontend (PWA) is served from /public by the same Worker (Workers Static Assets, free tier).
+[assets]
+directory = "./public"
+binding = "ASSETS"
+run_worker_first = ["/api/*"]
+
+[ai]
+binding = "AI"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "jarvis-db"
+database_id = "REPLACE_WITH_YOUR_D1_ID"
+
+[[kv_namespaces]]
+binding = "KV"
+id = "REPLACE_WITH_YOUR_KV_ID"
+
+[triggers]
+crons = ["* * * * *"]   # every minute: resumes tasks, runs browser steps, expires unanswered phone commands
+
+[vars]
+PBKDF2_ITER = "100000"   # lower (e.g. 30000) ONLY if login shows "Worker exceeded resource limits" on the free plan
+GEMINI_MODEL = "gemini-flash-latest"   # used only if you enable Gemini in Settings
+MODEL = "@cf/meta/llama-3.1-8b-instruct"
+ALLOWED_MODELS = "@cf/meta/llama-3.1-8b-instruct,@cf/meta/llama-3.2-3b-instruct"
