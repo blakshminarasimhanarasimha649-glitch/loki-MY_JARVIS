@@ -1,0 +1,22 @@
+-- JARVIS AI 5.0 full schema snapshot (generated from migrations/). Deployments use: wrangler d1 migrations apply
+CREATE TABLE IF NOT EXISTS android_cmds(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, node_id INTEGER NOT NULL, task_id INTEGER, cmd TEXT, args TEXT, confirm INTEGER DEFAULT 0, status TEXT, result TEXT, created INTEGER, done INTEGER);
+CREATE TABLE IF NOT EXISTS android_nodes(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT, token_hash TEXT NOT NULL, last_seen INTEGER DEFAULT 0, info TEXT);
+CREATE TABLE IF NOT EXISTS audit(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER, action TEXT, ts INTEGER);
+CREATE TABLE IF NOT EXISTS device_history(id INTEGER PRIMARY KEY AUTOINCREMENT, device_id INTEGER NOT NULL, lat REAL, lng REAL, ts INTEGER);
+CREATE TABLE IF NOT EXISTS devices(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT, phone TEXT, imei TEXT, model TEXT, lat REAL, lng REAL, battery REAL, updated INTEGER, history_consent INTEGER DEFAULT 0, beacon_hash TEXT);
+CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT, mime TEXT, size INTEGER, data TEXT, created INTEGER);
+CREATE TABLE IF NOT EXISTS memory(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, k TEXT, v TEXT, ts INTEGER);
+CREATE TABLE IF NOT EXISTS messages(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, role TEXT, content TEXT, agent TEXT, ts INTEGER);
+CREATE TABLE IF NOT EXISTS plugins(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, name TEXT, description TEXT, prompt TEXT, enabled INTEGER DEFAULT 1);
+CREATE TABLE IF NOT EXISTS secrets(user_id INTEGER NOT NULL, name TEXT NOT NULL, ct TEXT NOT NULL, updated INTEGER, PRIMARY KEY(user_id,name));
+CREATE TABLE IF NOT EXISTS sessions(token_hash TEXT PRIMARY KEY, user_id INTEGER NOT NULL, expires INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS tasks(id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, agent TEXT, instruction TEXT, status TEXT, plan TEXT, log TEXT, result TEXT, created INTEGER, lease INTEGER, updated INTEGER);
+CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY AUTOINCREMENT, email TEXT UNIQUE NOT NULL, pass_hash TEXT NOT NULL, salt TEXT NOT NULL, created INTEGER, totp_secret TEXT, totp_on INTEGER DEFAULT 0, ask_reads INTEGER DEFAULT 1, role TEXT DEFAULT 'owner', provider TEXT DEFAULT 'workersai', gemini_model TEXT, gemini_memory INTEGER DEFAULT 0, iter INTEGER DEFAULT 100000);
+CREATE INDEX IF NOT EXISTS idx_beacon ON devices(beacon_hash);
+CREATE INDEX IF NOT EXISTS idx_cmd ON android_cmds(node_id,status);
+CREATE INDEX IF NOT EXISTS idx_dev ON devices(user_id);
+CREATE INDEX IF NOT EXISTS idx_files ON files(user_id);
+CREATE INDEX IF NOT EXISTS idx_msg ON messages(user_id,id);
+CREATE INDEX IF NOT EXISTS idx_node_tok ON android_nodes(token_hash);
+CREATE INDEX IF NOT EXISTS idx_task ON tasks(user_id,id);
+CREATE INDEX IF NOT EXISTS idx_task_status ON tasks(status,lease);
